@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block judul %}Dashboard{% endblock %}
+{% block isi %}
+<section class="hero">
+  <div>
+    <h1>Halo, {{ g.user.nama }}!</h1>
+    <p>Pantau status laporan atau buat pengaduan kerusakan fasilitas kampus baru.</p>
+  </div>
+  <a class="tombol" href="{{ url_for('lapor') }}">+ Buat Pengaduan</a>
+</section>
+
+{% if situs.pengumuman %}
+  <div class="pengumuman">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <div><strong>Pengumuman</strong>{{ situs.pengumuman }}</div>
+  </div>
+{% endif %}
+
+{% set c_menunggu = data|selectattr('status', 'equalto', 'Menunggu')|list|length %}
+{% set c_diproses = data|selectattr('status', 'equalto', 'Diproses')|list|length %}
+{% set c_selesai = data|selectattr('status', 'equalto', 'Selesai')|list|length %}
+<section class="statistik">
+  <div class="kartu angka">
+    <span class="stat-label">Total Laporan <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ data|length }}">{{ data|length }}</strong>
+  </div>
+  <div class="kartu angka menunggu">
+    <span class="stat-label">Menunggu <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ c_menunggu }}">{{ c_menunggu }}</strong>
+  </div>
+  <div class="kartu angka diproses">
+    <span class="stat-label">Diproses <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ c_diproses }}">{{ c_diproses }}</strong>
+  </div>
+  <div class="kartu angka selesai">
+    <span class="stat-label">Selesai <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ c_selesai }}">{{ c_selesai }}</strong>
+  </div>
+</section>
+
+<h2>Pengaduan Saya</h2>
+{% for p in data %}
+  <article class="kartu item {{ p.status|lower }}">
+    <div class="kepala">
+      <h3>{{ p.kerusakan }}</h3>
+      <span class="label {{ p.status|lower }}">{{ p.status }}</span>
+    </div>
+    <div class="item-meta">
+      <span class="badge-netral">{{ p.kategori }}</span>
+      <span>{{ p.lokasi }}</span>
+      <span>&middot;</span>
+      <span>{{ p.dibuat_pada }}</span>
+    </div>
+    <p class="teks">{{ p.keterangan }}</p>
+    <p class="tanggapan-box"><b>Tanggapan admin:</b> {{ p.tanggapan or 'Belum ada tanggapan.' }}</p>
+  </article>
+{% else %}
+  <div class="kartu kosong">
+    <p>Anda belum mengirim pengaduan.</p>
+    <a class="tombol kecil" href="{{ url_for('lapor') }}">Buat Pengaduan Pertama</a>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,26 @@
+# Secrets & database (jangan masuk ke Docker image)
+.env
+.env.*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite*
+
+# Virtualenv & cache Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# VCS, Docker config, & dokumentasi
+.git/
+.gitignore
+Dockerfile*
+compose*.yaml
+compose*.yml
+docker-compose*.yml
+docker-compose*.yaml
+.dockerignore
+*.md

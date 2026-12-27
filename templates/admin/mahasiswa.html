@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block judul %}Kelola Mahasiswa{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Kelola Akun Mahasiswa</h1>
+    <p class="subjudul" style="margin:0">Lihat atau hapus akun mahasiswa yang telah terdaftar beserta pengaduannya.</p>
+  </div>
+  <span class="badge-netral">Total: {{ data|length }} mahasiswa</span>
+</div>
+
+<form class="filter" method="get">
+  <input type="search" name="q" value="{{ q }}" data-live-table="#tabel-mahasiswa" placeholder="Cari nama atau NIM mahasiswa...">
+  <button class="tombol">Cari</button>
+  <a class="reset-link" href="{{ url_for('admin_mahasiswa') }}">Reset</a>
+</form>
+
+<div class="kartu gulir">
+  <table id="tabel-mahasiswa">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>NIM</th>
+        <th>Nama</th>
+        <th>Jumlah Pengaduan</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for m in data %}
+      <tr>
+        <td>{{ m.id }}</td>
+        <td><code>{{ m.username }}</code></td>
+        <td><strong>{{ m.nama }}</strong></td>
+        <td><span class="badge-netral">{{ m.jumlah_pengaduan }} laporan</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin_hapus_mahasiswa', id_=m.id) }}"
+                data-confirm-title="Hapus Akun Mahasiswa"
+                data-confirm="Hapus akun {{ m.nama }} ({{ m.username }}) beserta {{ m.jumlah_pengaduan }} pengaduannya? Tindakan ini tidak bisa dibatalkan.">
+            <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+            <button class="tombol bahaya kecil">Hapus</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr class="baris-kosong"><td colspan="5" class="kosong">Belum ada akun mahasiswa yang terdaftar.</td></tr>
+    {% endfor %}
+      <tr class="baris-kosong baris-kosong-live" style="display:none"><td colspan="5" class="kosong">Tidak ada mahasiswa yang cocok dengan pencarian.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

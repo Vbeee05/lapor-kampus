@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block judul %}Kelola Website{% endblock %}
+{% block isi %}
+<h1>Kelola Website</h1>
+<p class="subjudul">Atur identitas situs, pengumuman mahasiswa, dan daftar pilihan jenis kerusakan.</p>
+
+<form class="kartu formulir" method="post">
+  <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+  <label class="penuh">Nama website
+    <input name="nama_situs" maxlength="50" value="{{ situs.nama_situs }}" required>
+  </label>
+  <label class="penuh">
+    <span class="field-head">
+      <span>Pengumuman untuk mahasiswa</span>
+      <span class="char-count" data-counter-for="pengumuman-situs">0 / 300</span>
+    </span>
+    <textarea id="pengumuman-situs" name="pengumuman" rows="3" maxlength="300">{{ situs.pengumuman }}</textarea>
+  </label>
+  <div class="penuh"><button class="tombol">Simpan Pengaturan</button></div>
+</form>
+
+<h2>Pilihan Jenis Kerusakan</h2>
+<div class="kartu">
+  {% for k in pilihan %}
+    <div class="baris">
+      <form method="post" action="{{ url_for('admin_simpan_kerusakan', id_=k.id) }}" style="flex:1">
+        <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+        <input name="nama" value="{{ k.nama }}" maxlength="80" required>
+        <select name="kategori">{% for x in kategori %}<option {% if x == k.kategori %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+        <button class="tombol kecil">Ubah</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_hapus_kerusakan', id_=k.id) }}"
+            data-confirm-title="Hapus Jenis Kerusakan"
+            data-confirm="Hapus pilihan jenis kerusakan '{{ k.nama }}'?">
+        <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+        <button class="tombol bahaya kecil">Hapus</button>
+      </form>
+    </div>
+  {% endfor %}
+
+  <h3>Tambah Pilihan Baru</h3>
+  <form class="baris" method="post" action="{{ url_for('admin_simpan_kerusakan') }}" style="border-bottom:0;margin-bottom:0;padding-bottom:0">
+    <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+    <input name="nama" placeholder="Nama kerusakan baru" maxlength="80" style="flex:1;min-width:220px" required>
+    <select name="kategori">{% for x in kategori %}<option>{{ x }}</option>{% endfor %}</select>
+    <button class="tombol">+ Tambah</button>
+  </form>
+</div>
+{% endblock %}

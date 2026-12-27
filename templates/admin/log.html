@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block judul %}Log Aktivitas{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Log Aktivitas</h1>
+    <p class="subjudul" style="margin:0">Pantau riwayat login berhasil, login gagal/terblokir, dan seluruh perubahan fitur atau data.</p>
+  </div>
+  {% if ringkas.total > 0 %}
+    <form method="post" action="{{ url_for('admin_bersihkan_log') }}"
+          data-confirm-title="Bersihkan Log Aktivitas"
+          data-confirm="Hapus seluruh {{ ringkas.total }} entri log lama? Aksi pembersihan ini akan tetap tercatat sebagai entri log baru."
+          data-confirm-button="Ya, Bersihkan">
+      <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+      <button class="tombol bahaya kecil">Bersihkan Log</button>
+    </form>
+  {% endif %}
+</div>
+
+<section class="statistik">
+  <a class="kartu angka {% if not kategori and not tipe %}aktif-filter{% endif %}" href="{{ url_for('admin_log') }}">
+    <span class="stat-label">Total Log <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ ringkas.total }}">{{ ringkas.total }}</strong>
+  </a>
+  <a class="kartu angka selesai {% if tipe == 'login_sukses' %}aktif-filter{% endif %}" href="{{ url_for('admin_log', tipe='login_sukses') }}">
+    <span class="stat-label">Login Berhasil <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ ringkas.login_sukses }}">{{ ringkas.login_sukses }}</strong>
+  </a>
+  <a class="kartu angka ditolak {% if tipe == 'login_gagal' %}aktif-filter{% endif %}" href="{{ url_for('admin_log', tipe='login_gagal') }}">
+    <span class="stat-label">Login Gagal / Blokir <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ ringkas.login_gagal }}">{{ ringkas.login_gagal }}</strong>
+  </a>
+  <a class="kartu angka diproses {% if tipe == 'perubahan' %}aktif-filter{% endif %}" href="{{ url_for('admin_log', tipe='perubahan') }}">
+    <span class="stat-label">Perubahan Data & Fitur <span class="stat-dot"></span></span>
+    <strong data-count-to="{{ ringkas.perubahan }}">{{ ringkas.perubahan }}</strong>
+  </a>
+</section>
+
+<div class="chips" role="group" aria-label="Filter kategori log">
+  <a class="chip {% if not kategori and not tipe %}aktif{% endif %}" href="{{ url_for('admin_log') }}">Semua</a>
+  {% for kat in semua_kategori %}
+    <a class="chip {% if kat == kategori %}aktif{% endif %}" href="{{ url_for('admin_log', kategori=kat) }}">{{ kat|capitalize }}</a>
+  {% endfor %}
+</div>
+
+<form class="filter" method="get">
+  {% if kategori %}<input type="hidden" name="kategori" value="{{ kategori }}">{% endif %}
+  {% if tipe %}<input type="hidden" name="tipe" value="{{ tipe }}">{% endif %}
+  <input type="search" name="q" value="{{ q }}" data-live-table="#tabel-log" placeholder="Cari aktor, aksi, detail, atau IP...">
+  <button class="tombol">Cari</button>
+  <a class="reset-link" href="{{ url_for('admin_log') }}">Reset</a>
+</form>
+
+<div class="kartu gulir">
+  <table id="tabel-log">
+    <thead>
+      <tr>
+        <th>Waktu</th>
+        <th>Aktor</th>
+        <th>Kategori</th>
+        <th>Aksi</th>
+        <th>Detail</th>
+        <th>IP</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for l in data %}
+      {% set kelas_aksi = 'sukses' if l.aksi == 'Login berhasil' else ('gagal' if ('gagal' in l.aksi|lower or 'ditolak' in l.aksi|lower or 'hapus' in l.aksi|lower) else 'info') %}
+      <tr>
+        <td class="waktu-log">{{ l.waktu }}</td>
+        <td>
+          <strong>{{ l.aktor }}</strong>
+          {% if l.role and l.role != '-' %}
+            <div><small style="color:var(--text-muted)">{{ l.role }}</small></div>
+          {% endif %}
+        </td>
+        <td><span class="badge-netral badge-kat-{{ l.kategori }}">{{ l.kategori }}</span></td>
+        <td><span class="aksi-log {{ kelas_aksi }}">{{ l.aksi }}</span></td>
+        <td>{{ l.detail }}</td>
+        <td><code>{{ l.ip }}</code></td>
+      </tr>
+    {% else %}
+      <tr class="baris-kosong"><td colspan="6" class="kosong">Belum ada log aktivitas yang tercatat.</td></tr>
+    {% endfor %}
+      <tr class="baris-kosong baris-kosong-live" style="display:none"><td colspan="6" class="kosong">Tidak ada log yang cocok dengan pencarian.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block judul %}Dashboard{% endblock %} - {{ situs.nama_situs }}</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("tema");
+        if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (_) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="wadah nav">
+      <a class="merek" href="{{ url_for('beranda') }}">
+        <span class="merek-ikon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4h6v4"/></svg>
+        </span>
+        <span>{{ situs.nama_situs }}</span>
+      </a>
+      <nav>
+        {% if g.user and g.user.role == 'admin' %}
+          <a href="{{ url_for('admin_dashboard') }}">Dashboard Admin</a>
+          <a href="{{ url_for('admin_mahasiswa') }}">Kelola Mahasiswa</a>
+          <a href="{{ url_for('admin_website') }}">Kelola Website</a>
+          <a href="{{ url_for('admin_log') }}">Log Aktivitas</a>
+        {% elif g.user %}
+          <a href="{{ url_for('dashboard') }}">Dashboard</a>
+          <a href="{{ url_for('lapor') }}">Buat Pengaduan</a>
+        {% endif %}
+        <button type="button" class="btn-tema" id="btn-tema" aria-label="Ganti tema"></button>
+        {% if g.user %}
+          <span class="user-chip">
+            <span class="user-avatar" aria-hidden="true">{{ g.user.nama[:1]|upper }}</span>
+            <span class="user-nama">{{ g.user.nama }}</span>
+            <span class="role-tag">{{ g.user.role }}</span>
+          </span>
+          <form method="post" action="{{ url_for('logout') }}">
+            <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+            <button class="keluar">Logout</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="toast-container" aria-live="polite">
+        {% for jenis, pesan in messages %}
+          <div class="notif toast {{ jenis }}" role="status">
+            <span>{{ pesan }}</span>
+            <button type="button" class="toast-close" aria-label="Tutup">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="wadah">
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="wadah">{{ situs.nama_situs }} &middot; Sistem Pengaduan Fasilitas Kampus</footer>
+
+  <div class="modal-backdrop" id="modal-konfirmasi" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-judul">
+    <div class="modal-box">
+      <div class="modal-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <h3 id="modal-judul">Konfirmasi Hapus</h3>
+      <p id="modal-pesan">Apakah Anda yakin ingin menghapus data ini?</p>
+      <div class="modal-aksi">
+        <button type="button" class="tombol sekunder" id="modal-batal">Batal</button>
+        <button type="button" class="tombol bahaya" id="modal-ya">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

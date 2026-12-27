@@ -1,0 +1,25 @@
+services:
+  web:
+    build: .
+    image: lapor-kampus:secure
+    container_name: lapor-kampus
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/kampus.db
+      FLASK_DEBUG: "0"
+    ports:
+      - "${HOST_PORT:-8000}:5000"
+    volumes:
+      - kampus_data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  kampus_data:

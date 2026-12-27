@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block judul %}Dashboard Admin{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>Dashboard Admin</h1>
+    <p class="subjudul" style="margin:0">Ringkasan laporan fasilitas kampus dan status penanganannya.</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="tombol sekunder kecil" href="{{ url_for('admin_mahasiswa') }}">Kelola Mahasiswa</a>
+    <a class="tombol sekunder kecil" href="{{ url_for('admin_log') }}">Log Aktivitas</a>
+  </div>
+</div>
+
+{% set total = jumlah.values()|sum %}
+<section class="statistik">
+  {% for nama, n in jumlah.items() %}
+    <a class="kartu angka {{ nama|lower }} {% if nama == status %}aktif-filter{% endif %}" href="{{ url_for('admin_dashboard', status=nama) }}">
+      <span class="stat-label">{{ nama }} <span class="stat-dot"></span></span>
+      <strong data-count-to="{{ n }}">{{ n }}</strong>
+    </a>
+  {% endfor %}
+</section>
+
+<div class="kartu chart-kartu">
+  <div class="chart-header">
+    <strong>Distribusi Status Pengaduan</strong>
+    <span>Total {{ total }} laporan</span>
+  </div>
+  <div class="chart-bar-wrap" role="img" aria-label="Grafik distribusi status pengaduan">
+    {% for nama, n in jumlah.items() %}
+      {% set pct = (n / total * 100) if total > 0 else 0 %}
+      <div class="chart-seg {{ nama|lower }}" style="width:0%" data-chart-pct="{{ '%.1f'|format(pct) }}" title="{{ nama }}: {{ n }} ({{ '%.1f'|format(pct) }}%)"></div>
+    {% endfor %}
+  </div>
+  <div class="chart-legend">
+    {% for nama, n in jumlah.items() %}
+      {% set pct = (n / total * 100) if total > 0 else 0 %}
+      <span class="legend-item {{ nama|lower }}"><span class="stat-dot"></span> {{ nama }}: <b>{{ n }}</b> ({{ '%.0f'|format(pct) }}%)</span>
+    {% endfor %}
+  </div>
+</div>
+
+<h2>Semua Pengaduan</h2>
+<form class="filter" method="get">
+  <input type="search" name="q" value="{{ q }}" data-live-table="#tabel-pengaduan" placeholder="Cari kerusakan, lokasi, atau nama pelapor...">
+  <select name="status">
+    <option value="">Semua status</option>
+    {% for s in semua_status %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <button class="tombol">Cari</button>
+  <a class="reset-link" href="{{ url_for('admin_dashboard') }}">Reset</a>
+</form>
+
+<div class="kartu gulir">
+  <table id="tabel-pengaduan">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Pelapor</th>
+        <th>Kerusakan</th>
+        <th>Lokasi</th>
+        <th>Prioritas</th>
+        <th>Status</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in data %}
+      <tr>
+        <td>#{{ p.id }}</td>
+        <td><strong>{{ p.nama }}</strong></td>
+        <td>{{ p.kerusakan }}</td>
+        <td>{{ p.lokasi }}</td>
+        <td><span class="badge-netral badge-prioritas {{ p.prioritas|lower }}">{{ p.prioritas }}</span></td>
+        <td><span class="label {{ p.status|lower }}">{{ p.status }}</span></td>
+        <td><a class="aksi-link" href="{{ url_for('admin_detail', id_=p.id) }}">Kelola</a></td>
+      </tr>
+    {% else %}
+      <tr class="baris-kosong"><td colspan="7" class="kosong">Belum ada pengaduan.</td></tr>
+    {% endfor %}
+      <tr class="baris-kosong baris-kosong-live" style="display:none"><td colspan="7" class="kosong">Tidak ada pengaduan yang cocok dengan pencarian.</td></tr>
+    </tbody>
+  </table>
+</div>
+{% endblock %}

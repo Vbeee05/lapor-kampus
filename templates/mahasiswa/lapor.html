@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block judul %}Buat Pengaduan{% endblock %}
+{% block isi %}
+<h1>Buat Pengaduan Baru</h1>
+<p class="subjudul">Pilih jenis kerusakan, isi lokasi, dan jelaskan keluhan dengan jelas agar cepat ditangani.</p>
+
+<form class="kartu formulir" method="post">
+  <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+
+  <div class="penuh">
+    <div class="field-head" style="margin-bottom:8px">
+      <legend style="margin:0">1. Pilih jenis kerusakan</legend>
+      <input type="search" id="cari-kerusakan" placeholder="Filter kerusakan..." style="max-width:220px;padding:6px 10px;font-size:0.85rem">
+    </div>
+    <div class="chips" role="group" aria-label="Filter kategori">
+      <button type="button" class="chip aktif" data-kategori-filter="semua">Semua</button>
+      {% for kat in pilihan|map(attribute='kategori')|unique %}
+        <button type="button" class="chip" data-kategori-filter="{{ kat }}">{{ kat }}</button>
+      {% endfor %}
+    </div>
+    <fieldset>
+      {% for k in pilihan %}
+        <label class="pilihan" data-kerusakan-item data-kategori="{{ k.kategori }}">
+          <input type="radio" name="kerusakan" value="{{ k.id }}" required
+                 {% if request.form.get('kerusakan') == k.id|string %}checked{% endif %}>
+          <span>{{ k.nama }}<small>{{ k.kategori }}</small></span>
+        </label>
+      {% endfor %}
+    </fieldset>
+  </div>
+
+  <label class="penuh">2. Lokasi
+    <input name="lokasi" maxlength="100" value="{{ request.form.get('lokasi', '') }}" placeholder="Contoh: Gedung A, Ruang 201" required>
+  </label>
+
+  <label class="penuh">
+    <span class="field-head">
+      <span>3. Keterangan komplain</span>
+      <span class="char-count" data-counter-for="ket-lapor">0 / 1000</span>
+    </span>
+    <textarea id="ket-lapor" name="keterangan" rows="5" maxlength="1000" placeholder="Jelaskan kondisi kerusakan yang Anda temukan..." required>{{ request.form.get('keterangan', '') }}</textarea>
+  </label>
+
+  <div class="penuh" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="tombol">Kirim Pengaduan</button>
+    <a class="tombol sekunder" href="{{ url_for('dashboard') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block judul %}Kelola Pengaduan{% endblock %}
+{% block isi %}
+<div class="kepala">
+  <div>
+    <h1>#{{ p.id }} {{ p.kerusakan }}</h1>
+    <div class="item-meta" style="margin-bottom:0">
+      <span class="label {{ p.status|lower }}">{{ p.status }}</span>
+      <span class="badge-netral badge-prioritas {{ p.prioritas|lower }}">Prioritas {{ p.prioritas }}</span>
+      <span><strong>{{ p.nama }}</strong> ({{ p.nim }})</span>
+      <span>&middot;</span>
+      <span>{{ p.kategori }}</span>
+      <span>&middot;</span>
+      <span>{{ p.dibuat_pada }}</span>
+    </div>
+  </div>
+  <a class="tombol sekunder kecil" href="{{ url_for('admin_dashboard') }}">&larr; Kembali</a>
+</div>
+
+<form class="kartu formulir" method="post">
+  <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+  <label>Status
+    <select name="status">{% for s in semua_status %}<option {% if s == p.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  </label>
+  <label>Prioritas
+    <select name="prioritas">{% for x in prioritas %}<option {% if x == p.prioritas %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  </label>
+  <label class="penuh">Lokasi
+    <input name="lokasi" maxlength="100" value="{{ p.lokasi }}" required>
+  </label>
+  <label class="penuh">
+    <span class="field-head">
+      <span>Keterangan</span>
+      <span class="char-count" data-counter-for="ket-detail">0 / 1000</span>
+    </span>
+    <textarea id="ket-detail" name="keterangan" rows="4" maxlength="1000" required>{{ p.keterangan }}</textarea>
+  </label>
+  <label class="penuh">
+    <span class="field-head">
+      <span>Tanggapan Admin</span>
+      <span class="char-count" data-counter-for="tanggapan-detail">0 / 1000</span>
+    </span>
+    <textarea id="tanggapan-detail" name="tanggapan" rows="3" maxlength="1000" placeholder="Tulis tindak lanjut atau tanggapan untuk mahasiswa...">{{ p.tanggapan }}</textarea>
+  </label>
+  <div class="penuh"><button class="tombol">Simpan Perubahan</button></div>
+</form>
+
+<form method="post" action="{{ url_for('admin_hapus', id_=p.id) }}"
+      data-confirm-title="Hapus Pengaduan"
+      data-confirm="Hapus pengaduan #{{ p.id }} ({{ p.kerusakan }}) secara permanen?"
+      style="margin-top:16px">
+  <input type="hidden" name="csrf" value="{{ token_csrf() }}">
+  <button class="tombol bahaya">Hapus Pengaduan</button>
+</form>
+{% endblock %}
